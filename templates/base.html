@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ChainWatch{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <h2>Chain<span>Watch</span></h2>
+                <p>Supply chain command center</p>
+            </div>
+
+            <ul class="nav-list">
+                <li class="{% if request.blueprint != 'supplier_map' and request.endpoint in ['index', 'overview'] %}active{% endif %}" data-section="overview">
+                    <a href="{{ url_for('index') }}" style="display:block;padding:0;">Overview</a>
+                </li>
+                <!-- Supplier Geo Map removed -->
+                <li data-section="suppliers">
+                    <a href="{{ url_for('index') }}" style="display:block;padding:0;">Suppliers</a>
+                </li>
+                <li data-section="simulation">
+                    <a href="{{ url_for('index') }}" style="display:block;padding:0;">Simulation</a>
+                </li>
+                <li data-section="insights">
+                    <a href="{{ url_for('index') }}" style="display:block;padding:0;">Insights</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <p class="muted">Modern operations modules</p>
+                <div class="sidebar-tags">
+                    <span>Live refresh</span>
+                    <span>Risk alerts</span>
+                    <span>CSV export</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

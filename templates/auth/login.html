@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login · ChainWatch</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="brand" style="padding:0 0 14px 0;">
+        <h2 style="margin:0;font-size:1.9rem;">
+          Chain<span style="background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 35%, #a78bfa 100%); -webkit-background-clip:text; background-clip:text; color:transparent;">Watch</span>
+        </h2>
+        <p style="margin:8px 0 0;color:var(--muted);font-size:0.95rem;">Sign in to your operations dashboard.</p>
+      </div>
+
+      <div class="module-card" style="margin-top:6px;">
+        <div class="panel-heading" style="margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">Welcome back</h3>
+            <p class="muted" style="margin:6px 0 0;">Use your email and password.</p>
+          </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+              {% for category, message in messages %}
+                <div class="form-message is-{{ 'success' if category=='success' else 'error' if category=='error' else 'info' }}" style="min-height:auto;">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('login') }}" class="supplier-form">
+          {{ form.hidden_tag() }}
+
+          <label>
+            Email
+            {{ form.email(class="auth-input", autocomplete="email", placeholder="you@company.com") }}
+          </label>
+          {% if form.email.errors %}
+            <div class="form-message is-error" style="margin-top:-6px;">{{ form.email.errors[0] }}</div>
+          {% endif %}
+
+          <label>
+            Password
+            {{ form.password(class="auth-input", autocomplete="current-password", placeholder="••••••••") }}
+          </label>
+          {% if form.password.errors %}
+            <div class="form-message is-error" style="margin-top:-6px;">{{ form.password.errors[0] }}</div>
+          {% endif %}
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px;">
+            <a href="{{ url_for('forgot_password') }}" class="muted-strong" style="color:var(--muted-strong);font-weight:800;">
+              Forgot password?
+            </a>
+
+            {{ form.submit(class="button button-primary", style="padding:12px 18px;") }}
+          </div>
+        </form>
+
+        <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span class="muted" style="font-size:0.93rem;">New here?</span>
+          <a href="{{ url_for('signup') }}" style="font-weight:900;color:#93c5fd;text-decoration:underline;text-underline-offset:4px;">
+            Create an account
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-side-note">
+      <div class="module-card" style="max-width:460px;">
+        <h3 style="margin:0 0 8px 0;">Security first</h3>
+        <p class="muted" style="margin:0;line-height:1.6;">
+          Passwords are stored securely (hashed). Email verification is required before full dashboard access.
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

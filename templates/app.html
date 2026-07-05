@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainWatch Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <h2>Chain<span>Watch</span></h2>
+                <p>Supply chain command center</p>
+            </div>
+
+            <ul class="nav-list">
+                <li class="active" data-section="overview">Overview</li>
+                <li data-section="suppliers">Suppliers</li>
+                <li data-section="simulation">Simulation</li>
+                <li data-section="insights">Insights</li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <p class="muted">Modern operations modules</p>
+                <div class="sidebar-tags">
+                    <span>Live refresh</span>
+                    <span>Risk alerts</span>
+                    <span>CSV export</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <div>
+                    <p class="eyebrow">Live dashboard</p>
+                    <h1 id="pageTitle">Dashboard overview</h1>
+                    <p class="header-subtitle" id="pageSubtitle">Operational snapshot, supplier health, and risk signals.</p>
+                </div>
+
+                <div class="header-actions">
+                    <button class="button button-secondary" id="refreshBtn" type="button">Refresh data</button>
+                    <button class="button button-secondary js-export-suppliers" type="button">Export suppliers</button>
+                    <div class="status-pill">
+                        <span class="status-dot"></span>
+                        <span id="lastUpdated">{{ dashboard.last_updated }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OVERVIEW -->
+            <section id="overview" class="section active">
+                <div class="overview-layout">
+                    <div class="overview-primary">
+                        <div class="ai-banner">
+                            <div class="ai-banner-copy">
+                                <span class="ai-chip">AI copilot</span>
+                                <h2 id="aiHeadline">{{ dashboard.ai.headline }}</h2>
+                                <p id="aiSummary">{{ dashboard.ai.summary }}</p>
+                                <div id="aiAnswer" class="ai-answer">{{ dashboard.ai.answer }}</div>
+                                <div class="ai-actions">
+                                    <button class="button button-primary js-ai-refresh" type="button">Refresh AI brief</button>
+                                    <button class="button button-secondary js-ai-question" type="button" data-question="Which supplier needs attention right now?">Top risk supplier</button>
+                                    <button class="button button-secondary js-ai-question" type="button" data-question="What should I prioritize this week?">Weekly focus</button>
+                                </div>
+                            </div>
+
+                            <div class="ai-metrics">
+                                <div>
+                                    <span class="mini-label">Confidence</span>
+                                    <strong id="aiConfidence">{{ dashboard.ai.confidence }}%</strong>
+                                </div>
+                                <div>
+                                    <span class="mini-label">Trend</span>
+                                    <strong id="aiTrendDirection">{{ dashboard.ai.signals.trend_direction | upper }}</strong>
+                                </div>
+                                <div>
+                                    <span class="mini-label">Watchlist</span>
+                                    <strong id="aiWatchlistCount">{{ dashboard.ai.watchlist | length }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cards">
+                            <div class="card blue">
+                                <h4>TOTAL ORDERS</h4>
+                                <h2 id="totalOrders">{{ dashboard.kpis.total_orders }}</h2>
+                                <p class="muted">Live from Flask</p>
+                            </div>
+                            <div class="card green">
+                                <h4>ON-TIME DELIVERY</h4>
+                                <h2 id="avgOtd">{{ dashboard.kpis.avg_otd }}%</h2>
+                                <p class="muted">Live from Flask</p>
+                            </div>
+                            <div class="card yellow">
+                                <h4>STOCKOUTS</h4>
+                                <h2 id="stockouts">{{ dashboard.kpis.stockouts }}</h2>
+                                <p class="muted">Live from Flask</p>
+                            </div>
+                            <div class="card red">
+                                <h4>RISK SCORE</h4>
+                                <h2 id="avgRisk">{{ dashboard.kpis.avg_risk }}/100</h2>
+                                <p class="muted">Live from Flask</p>
+                            </div>
+                            <div class="card teal">
+                                <h4>SUPPLIERS</h4>
+                                <h2 id="supplierCount">{{ dashboard.supplier_summary.total_suppliers }}</h2>
+                                <p class="muted">Managed roster</p>
+                            </div>
+                            <div class="card purple">
+                                <h4>HIGH RISK</h4>
+                                <h2 id="highRiskSuppliers">{{ dashboard.supplier_summary.high_risk_suppliers }}</h2>
+                                <p class="muted">Needs attention</p>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-grid">
+                            <div class="chart-box">
+                                <div class="panel-heading">
+                                    <div>
+                                        <h3>On-time delivery trend</h3>
+                                        <p class="muted">Week-by-week delivery performance across the current dataset.</p>
+                                    </div>
+                                </div>
+                                <canvas id="chart"></canvas>
+                            </div>
+
+                            <div class="alerts-box">
+                                <div class="panel-heading">
+                                    <div>
+                                        <h3>Risk alerts</h3>
+                                        <p class="muted">Automated signals generated from current KPIs and supplier health.</p>
+                                    </div>
+                                </div>
+                                <div id="alertFeed" class="alert-feed">
+                                    {% for alert in dashboard.alerts %}
+                                        <article class="alert-card alert-{{ alert.severity }}">
+                                            <div class="alert-meta">
+                                                <span class="alert-category">{{ alert.category }}</span>
+                                                <span class="alert-severity">{{ alert.severity }}</span>
+                                            </div>
+                                            <h4>{{ alert.title }}</h4>
+                                            <p>{{ alert.message }}</p>
+                                        </article>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overview-rail">
+                        <div class="mini-panels">
+                            <div class="mini-panel">
+                                <span class="mini-label">Average supplier OTD</span>
+                                <strong id="avgSupplierOtd">{{ dashboard.supplier_summary.avg_supplier_otd }}%</strong>
+                            </div>
+                            <div class="mini-panel">
+                                <span class="mini-label">Countries covered</span>
+                                <strong id="countryCount">{{ dashboard.supplier_summary.countries_covered }}</strong>
+                            </div>
+                            <div class="mini-panel">
+                                <span class="mini-label">Last updated</span>
+                                <strong id="dashboardStamp">{{ dashboard.last_updated }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="module-card ai-watchlist-card">
+                            <div class="panel-heading">
+                                <div>
+                                    <h3>AI watchlist</h3>
+                                    <p class="muted">Suppliers ranked by risk, delivery health, and response priority.</p>
+                                </div>
+                            </div>
+                            <div id="aiWatchlist" class="ai-watchlist">
+                                {% for supplier in dashboard.ai.watchlist %}
+                                    <article class="watchlist-item">
+                                        <div class="watchlist-header">
+                                            <strong>{{ supplier.name }}</strong>
+                                            <span class="status-badge {{ 'risk-high' if supplier.risk_level == 'HIGH' else 'risk-medium' if supplier.risk_level == 'MEDIUM' else 'risk-low' }}">{{ supplier.risk_level }}</span>
+                                        </div>
+                                        <p>{{ supplier.country }} · {{ supplier.otd }}% OTD</p>
+                                        <span>{{ supplier.reason }}</span>
+                                    </article>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SUPPLIERS -->
+            <section id="suppliers" class="section">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Supplier module</p>
+                        <h2>Suppliers</h2>
+                        <p class="muted">Search the roster, add a supplier, or export the current list.</p>
+                    </div>
+                    <div class="section-actions">
+                        <input type="text" id="search" placeholder="Search suppliers...">
+                    </div>
+                </div>
+
+                <div class="supplier-layout">
+                    <div class="module-card">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Add supplier</h3>
+                                <p class="muted">Create a supplier record with OTD and risk status.</p>
+                            </div>
+                        </div>
+                        <form id="supplierForm" class="supplier-form">
+                            <label>
+                                Supplier name
+                                <input type="text" id="supplierName" maxlength="120" placeholder="Acme Logistics" required>
+                            </label>
+                            <label>
+                                Country
+                                <input type="text" id="supplierCountry" maxlength="80" placeholder="Germany" required>
+                            </label>
+                            <label>
+                                OTD %
+                                <input type="number" id="supplierOtd" min="0" max="100" step="0.1" value="100">
+                            </label>
+                            <label>
+                                Risk level
+                                <select id="supplierRisk">
+                                    <option value="LOW">LOW</option>
+                                    <option value="MEDIUM">MEDIUM</option>
+                                    <option value="HIGH">HIGH</option>
+                                </select>
+                            </label>
+                            <button class="button button-primary" type="submit">Add supplier</button>
+                            <p id="supplierFormMessage" class="form-message" aria-live="polite"></p>
+                        </form>
+                    </div>
+
+                    <div class="module-card">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Supplier performance</h3>
+                                <p class="muted">A searchable roster of the current suppliers.</p>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Country</th>
+                                    <th>OTD %</th>
+                                    <th>Risk</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supplierTable">
+                                <tr><td colspan="5">Loading suppliers...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SIMULATION -->
+            <section id="simulation" class="section">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Scenario planning</p>
+                        <h2>Disruption Simulator</h2>
+                        <p class="muted">Model a logistics delay to see the likely impact on delivery, risk, and cost.</p>
+                    </div>
+                </div>
+
+                <div class="simulator">
+                    <label>
+                        Delay (%)
+                        <input type="number" id="delayInput" min="0" max="100" value="50">
+                    </label>
+                    <label>
+                        Duration (days)
+                        <input type="number" id="durationInput" min="1" max="90" value="30">
+                    </label>
+                    <button id="simulateBtn" class="button button-primary" type="button">Run Simulation</button>
+                </div>
+
+                <div class="simulation-visualization" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
+                    <div class="module-card">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Impact breakdown graph</h3>
+                                <p class="muted">Compares the main disruption metrics side by side.</p>
+                            </div>
+                        </div>
+                        <canvas id="simulationChart" style="max-height:260px"></canvas>
+                    </div>
+                    <div class="module-card">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>How to read it</h3>
+                                <p class="muted">Use this guide to interpret the simulation output quickly.</p>
+                            </div>
+                        </div>
+                        <ul class="simulation-guide-list" style="padding-left:18px;line-height:2;color:var(--muted)">
+                            <li><strong>OTD impact</strong> — how much on-time delivery may fall.</li>
+                            <li><strong>Stock risk</strong> — chance of inventory pressure.</li>
+                            <li><strong>Cost impact</strong> — financial burden of the scenario.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="simulationResult" class="simulation-result"></div>
+            </section>
+
+            <!-- INSIGHTS -->
+            <section id="insights" class="section">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Insights</p>
+                        <h2>Operational insights</h2>
+                        <p class="muted">A compact view of what matters most right now.</p>
+                    </div>
+                </div>
+
+                <div class="insights-grid">
+                    <article class="module-card">
+                        <h3>Dashboard summary</h3>
+                        <div class="insight-stats">
+                            <div>
+                                <span class="mini-label">Suppliers</span>
+                                <strong id="insightSupplierCount">{{ dashboard.supplier_summary.total_suppliers }}</strong>
+                            </div>
+                            <div>
+                                <span class="mini-label">High-risk suppliers</span>
+                                <strong id="insightHighRisk">{{ dashboard.supplier_summary.high_risk_suppliers }}</strong>
+                            </div>
+                            <div>
+                                <span class="mini-label">Average OTD</span>
+                                <strong id="insightAvgOtd">{{ dashboard.supplier_summary.avg_supplier_otd }}%</strong>
+                            </div>
+                            <div>
+                                <span class="mini-label">Countries</span>
+                                <strong id="insightCountries">{{ dashboard.supplier_summary.countries_covered }}</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="module-card">
+                        <h3>Live alerts</h3>
+                        <div id="insightAlertList" class="insight-alert-list">
+                            {% for alert in dashboard.alerts %}
+                                <div class="insight-alert-item alert-{{ alert.severity }}">
+                                    <strong>{{ alert.title }}</strong>
+                                    <span>{{ alert.message }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </article>
+                </div>
+
+                <div class="module-card ai-console" style="margin-top:20px">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Ask the AI copilot</h3>
+                            <p class="muted">Ask for a risk summary, supplier recommendation, or weekly focus.</p>
+                        </div>
+                    </div>
+                    <form id="aiQuestionForm" class="ai-form" style="display:flex;gap:10px;margin-bottom:16px">
+                        <input type="text" id="aiQuestionInput" placeholder="Ask a question about your supply chain..." maxlength="160" style="flex:1">
+                        <button class="button button-primary" type="submit">Ask AI</button>
+                    </form>
+                    <div class="ai-response" id="aiResponse" style="padding:14px;border-radius:12px;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.12);line-height:1.65;color:var(--muted-strong)">{{ dashboard.ai.answer }}</div>
+                    <div class="ai-recommendations" id="aiRecommendations" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+                        {% for rec in dashboard.ai.recommendations %}
+                            <div class="recommendation-pill" style="padding:8px 14px;border-radius:999px;background:rgba(59,130,246,0.12);border:1px solid rgba(96,165,250,0.2);color:#bfdbfe;font-size:0.88rem">{{ rec }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Dashboard data for JS -->
+    <script id="dashboard-data" type="application/json">{{ dashboard | tojson }}</script>
+
+    <!-- Chart.js from CDN — MUST come before app.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- App logic -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

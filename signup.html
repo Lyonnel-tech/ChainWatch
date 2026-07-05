@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up · ChainWatch</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="brand" style="padding:0 0 14px 0;">
+        <h2 style="margin:0;font-size:1.9rem;">
+          Chain<span style="background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 35%, #a78bfa 100%); -webkit-background-clip:text; background-clip:text; color:transparent;">Watch</span>
+        </h2>
+        <p style="margin:8px 0 0;color:var(--muted);font-size:0.95rem;">Create your account.</p>
+      </div>
+
+      <div class="module-card" style="margin-top:6px;">
+        <div class="panel-heading" style="margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;">Join ChainWatch</h3>
+            <p class="muted" style="margin:6px 0 0;">You’ll verify your email before full access.</p>
+          </div>
+        </div>
+
+        
+          
+        
+
+        <form method="post" action="/auth/signup" class="supplier-form">
+          <input id="csrf_token" name="csrf_token" type="hidden" value="IjNhMzJiMmEwNGFjZGRjNzI5ZWUxOTkwOTY1YTA1ODZhYjQ5ZDBmNDki.agEVqQ.mgV0Ycncg8gLosxhW71trAgg9iM">
+
+          <label>
+            Name
+            <input autocomplete="name" class="auth-input" id="name" maxlength="120" minlength="2" name="name" placeholder="Your name" required type="text" value="">
+          </label>
+          
+
+          <label>
+            Email
+            <input autocomplete="email" class="auth-input" id="email" inputmode="email" name="email" placeholder="you@company.com" required type="text" value="">
+          </label>
+          
+
+          <label>
+            Password
+            <input autocomplete="new-password" class="auth-input" id="password" maxlength="128" minlength="8" name="password" placeholder="At least 8 characters" required type="password" value="">
+          </label>
+          
+
+          <label>
+            Confirm password
+            <input autocomplete="new-password" class="auth-input" id="confirm_password" name="confirm_password" placeholder="Re-enter your password" required type="password" value="">
+          </label>
+          
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px;">
+            <a href="/auth/login" style="color:var(--muted-strong);font-weight:800;">
+              Already have an account?
+            </a>
+
+            <input class="button button-primary" id="submit" name="submit" style="padding:12px 18px;" type="submit" value="Create account">
+          </div>
+        </form>
+
+        <div style="margin-top:14px;line-height:1.6;color:var(--muted);font-size:0.93rem;">
+          Tip: Your password must include uppercase, lowercase, a number, and a special character.
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-side-note">
+      <div class="module-card" style="max-width:460px;">
+        <h3 style="margin:0 0 8px 0;">What happens next?</h3>
+        <p class="muted" style="margin:0;line-height:1.65;">
+          After signup, we generate a verification link and show you a mailto opener for your default email client.
+          Click the link to enable full dashboard access.
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Email · ChainWatch</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="brand" style="padding:0 0 14px 0;">
+        <h2 style="margin:0;font-size:1.9rem;">
+          Chain<span style="background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 35%, #a78bfa 100%); -webkit-background-clip:text; background-clip:text; color:transparent;">Watch</span>
+        </h2>
+        <p style="margin:8px 0 0;color:var(--muted);font-size:0.95rem;">Email verification</p>
+      </div>
+
+      <div class="module-card" style="margin-top:6px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+              {% for category, message in messages %}
+                <div class="form-message is-{{ 'success' if category=='success' else 'error' if category=='error' else 'info' }}" style="min-height:auto;">
+                  {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="panel-heading" style="margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Check your inbox</h3>
+            <p class="muted" style="margin:6px 0 0;">
+              Your account is created, but you need to verify your email before full dashboard access.
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:grid;gap:10px;">
+          <div class="form-message is-info" style="padding:12px 14px;border-radius:14px;">
+            <strong style="color:var(--muted-strong);">How to verify</strong>
+            <div style="color:var(--muted);margin-top:8px;line-height:1.65;">
+              1) Open the welcome email we generated during signup.<br/>
+              2) Click the verification link inside it.
+              <br/><br/>
+              If you want to open verification from here, use the mailto opener below.
+            </div>
+          </div>
+
+          {% if token_hint %}
+            <a
+              class="button button-secondary"
+              href="{{ url_for('verify_email', token=token_hint, _external=False) }}"
+              style="display:inline-flex;justify-content:center;align-items:center;text-decoration:none;"
+            >
+              Continue verification
+            </a>
+          {% else %}
+            <div class="form-message is-error" style="padding:12px 14px;border-radius:14px;">
+              Please go back to sign in and request verification again.
+            </div>
+          {% endif %}
+        </div>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <a href="{{ url_for('login') }}" style="font-weight:900;color:#93c5fd;text-decoration:underline;text-underline-offset:4px;">
+            Go to login
+          </a>
+
+          <form method="post" action="{{ url_for('logout') }}">
+            <!-- We accept logout via GET too, but POST is preferred -->
+            <button type="submit" class="button button-secondary" style="padding:12px 18px;">
+              Log out
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-side-note">
+      <div class="module-card" style="max-width:460px;">
+        <h3 style="margin:0 0 8px 0;">Security note</h3>
+        <p class="muted" style="margin:0;line-height:1.65;">
+          Verification links expire. In production you should send via a real email provider (SMTP/transactional) and
+          enforce expiry + rate limiting.
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
